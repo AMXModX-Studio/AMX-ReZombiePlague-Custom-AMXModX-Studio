@@ -17,6 +17,8 @@ public plugin_precache()
 	register_plugin("[ReZP] Weapon: Sniper AWP", REZP_VERSION_STR, "fl0wer");
 
 	g_iWeapon_SniperAWP = rz_weapon_create("weapon_sniperawp", SNIPER_AWP_REFERENCE);
+
+	log_amx("Weapon, knife or grenade '%s'", g_iWeapon_SniperAWP);
 }
 
 public plugin_init()

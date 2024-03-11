@@ -53,50 +53,58 @@ GameMenu_Show(id)
 
 	SetGlobalTransTarget(id);
 
-	add_formatex("\yRe Zombie Plague^n");
+	add_formatex("\yAstrall^n");
 	add_formatex("\y%l^n^n", "RZ_MENU_GAME_TITLE");
 
-	add_formatex("\r1. \w%l^n", "RZ_MENU_GAME_SELECT_WPNS");
-	keys |= MENU_KEY_1;
+	
+	if (get_member(id, m_iTeam) == TEAM_CT) {
+		if (!warmup && isAlive) {
+			add_formatex("\r1. \w%l^n", "RZ_MENU_GAME_SHOP_CT");
+			keys |= MENU_KEY_1;
+		}
+		else add_formatex("\d1. %l^n", "RZ_MENU_GAME_SHOP_CT");
 
-	if (!warmup && isAlive)
-	{
-		add_formatex("\r2. \w%l^n", "RZ_MENU_GAME_BUY_EXTRA");
-		keys |= MENU_KEY_2;
 	}
-	else
-		add_formatex("\d2. %l^n", "RZ_MENU_GAME_BUY_EXTRA");
-
+	else if (get_member(id, m_iTeam) == TEAM_TERRORIST) {
+		if (!warmup && isAlive) {
+			add_formatex("\r1. \w%l^n", "RZ_MENU_GAME_SHOP_TT");
+			keys |= MENU_KEY_1;
+		}
+		else add_formatex("\d1. %l^n", "RZ_MENU_GAME_SHOP_TT");
+	}
+	
 	new defaultTrClass = rz_class_get_default(TEAM_TERRORIST, false);
 	new name[32];
 
 	rz_class_get(defaultTrClass, RZ_CLASS_NAME, name, charsmax(name));
 
-	add_formatex("\r3. \w%l^n", "RZ_MENU_GAME_CHOOSE_SUBCLASS", name);
+	add_formatex("\r2. \w%l^n", "RZ_MENU_GAME_CHOOSE_SUBCLASS", name);
+	keys |= MENU_KEY_2;
+
+	add_formatex("\r3. \w%l^n", "RZ_MENU_GAME_CHOOSE_KNIFE");
 	keys |= MENU_KEY_3;
-
-	// check last
-	if (get_member(id, m_iTeam) == TEAM_SPECTATOR)
-		add_formatex("\r4. \w%l^n", "RZ_MENU_GAME_JOIN_GAME");
-	else
-		add_formatex("\r4. \w%l^n", "RZ_MENU_GAME_JOIN_SPECS");
-
-	keys |= MENU_KEY_4;
-
-	add_formatex("^n");
-	add_formatex("^n");
-	add_formatex("^n");
-	add_formatex("^n");
+	if (get_user_flags(id) & ADMIN_LEVEL_H) {
+		add_formatex("\r4. \w%l^n", "RZ_MENU_GAME_VIP");
+		keys |= MENU_KEY_4;
+	}
+	else add_formatex("\d4. %l^n", "RZ_MENU_GAME_VIP");
 
 	if (get_user_flags(id) & ADMINMENU_FLAGS)
 	{
-		add_formatex("\r9. \w%l^n", "RZ_MENU_GAME_ADMIN");
-		keys |= MENU_KEY_9;
+		add_formatex("\r5. \w%l^n", "RZ_MENU_GAME_ADMIN");
+		keys |= MENU_KEY_5;
 	}
 	else
-		add_formatex("\d9. %l^n", "RZ_MENU_GAME_ADMIN");
+		add_formatex("\d5. %l^n", "RZ_MENU_GAME_ADMIN");
 
-	add_formatex("\r0. \w%l", "RZ_CLOSE");
+	add_formatex("\r6. \w%l^n", "RZ_MENU_GAME_MAP_VOTE");
+	keys |= MENU_KEY_6;
+	add_formatex("\r7. \w%l^n", "RZ_MENU_GAME_BUY_DONATE", "RZ_MENU_GAME_BUY_DONATE_SITE");
+	keys |= MENU_KEY_7;
+	add_formatex("\r8. \w%l^n", "RZ_MENU_GAME_RULES");
+	keys |= MENU_KEY_8;
+
+	add_formatex("^n\r0. \w%l", "RZ_CLOSE");
 	keys |= MENU_KEY_0;
 
 	show_menu(id, keys, text, -1, GAME_MENU_ID);
@@ -111,39 +119,30 @@ GameMenu_Show(id)
 	{
 		case 0:
 		{
-			amxclient_cmd(id, "guns");
+			amxclient_cmd(id, "shop");
 		}
 		case 1:
 		{
-			amxclient_cmd(id, "items");
+			amxclient_cmd(id, "zombie");
 		}
 		case 2:
 		{
-			amxclient_cmd(id, "zombie");
+			amxclient_cmd(id, "knife");
 		}
 		case 3:
 		{
-			if (get_member(id, m_iTeam) == TEAM_SPECTATOR)
+			if (get_user_flags(id) & ADMIN_LEVEL_H)
 			{
-				rg_set_user_team(id, TEAM_CT, MODEL_UNASSIGNED, .check_win_conditions = true);
-			}
-			else
-			{
-				if (is_user_alive(id))
-				{
-					new Float:frags = get_entvar(id, var_frags);
-					
-					ExecuteHamB(Ham_Killed, id, id, GIB_NEVER);
-					set_entvar(id, var_frags, frags);
-				}
-
-				rg_set_user_team(id, TEAM_SPECTATOR, MODEL_UNASSIGNED, .check_win_conditions = true);
+				amxclient_cmd(id, "vip");
 			}
 		}
-		case 8:
-		{
-			amxclient_cmd(id, "adminmenu");
+		case 4: {
+			if(get_user_flags(id) & ADMINMENU_FLAGS) {
+				amxclient_cmd(id, "admin");
+			}
 		}
+		case 5: amxclient_cmd(id, "rtv");
+		case 7: amxclient_cmd(id, "rules");
 	}
 	
 	return PLUGIN_HANDLED;
