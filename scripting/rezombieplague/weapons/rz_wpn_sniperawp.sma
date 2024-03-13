@@ -7,6 +7,9 @@
 #include <util_tempentities>
 
 new const SNIPER_AWP_REFERENCE[] = "weapon_awp";
+new const SNIPER_AWP_VIEW_MODEL[] = "models/zombie_plague/v_awptest.mdl";
+new const SNIPER_AWP_PLAYER_MODEL[] = "models/zombie_plague/p_awptest.mdl";
+new const SNIPER_AWP_WORLD_MODEL[] = "models/zombie_plague/w_awptest.mdl";
 
 new const Float:SNIPER_AWP_BASE_DAMAGE = 1150.0;
 
@@ -17,8 +20,10 @@ public plugin_precache()
 	register_plugin("[ReZP] Weapon: Sniper AWP", REZP_VERSION_STR, "fl0wer");
 
 	g_iWeapon_SniperAWP = rz_weapon_create("weapon_sniperawp", SNIPER_AWP_REFERENCE);
-
-	log_amx("Weapon, knife or grenade '%s'", g_iWeapon_SniperAWP);
+	
+	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_VIEW_MODEL, SNIPER_AWP_VIEW_MODEL);
+	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_PLAYER_MODEL, SNIPER_AWP_PLAYER_MODEL);
+	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_WORLD_MODEL, SNIPER_AWP_WORLD_MODEL);
 }
 
 public plugin_init()
