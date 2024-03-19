@@ -630,7 +630,7 @@ AddWeapons()
 	AddWeapon(SECTION_RIFLE, "weapon_sg552");
 	AddWeapon(SECTION_RIFLE, "weapon_aug");
 	AddWeapon(SECTION_RIFLE, "weapon_scout");
-	AddWeapon(SECTION_RIFLE, "weapon_sniperawp");
+	//AddWeapon(SECTION_RIFLE, "weapon_sniperawp");
 
 	//AddWeapon(SECTION_MACHINEGUN, "weapon_m249", "M249");
 
