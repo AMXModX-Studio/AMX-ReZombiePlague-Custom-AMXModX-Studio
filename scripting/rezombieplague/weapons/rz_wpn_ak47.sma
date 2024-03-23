@@ -6,64 +6,62 @@
 #include <rezp>
 #include <util_tempentities>
 
-new const SNIPER_AWP_REFERENCE[] = "weapon_awp";
-new const SNIPER_AWP_VIEW_MODEL[] = "models/zombie_plague/v_awptest.mdl";
-new const SNIPER_AWP_PLAYER_MODEL[] = "models/zombie_plague/p_awptest.mdl";
-new const SNIPER_AWP_WORLD_MODEL[] = "models/zombie_plague/w_awptest.mdl";
+new const AK47_REFERENCE[] = "weapon_ak47";
+new const AK47_VIEW_MODEL[] = "models/zombie_plague/ak47test/v_ak47test.mdl";
+new const AK47_PLAYER_MODEL[] = "models/zombie_plague/ak47test/p_ak47test.mdl";
+new const AK47_WORLD_MODEL[] = "models/zombie_plague/ak47test/w_ak47test.mdl";
 
-new const Float:SNIPER_AWP_BASE_DAMAGE = 1150.0;
-
-new g_iWeapon_SniperAWP;
+new g_iWeapon_Ak47;
 
 public plugin_precache()
 {
-	register_plugin("[ReZP] Weapon: Sniper AWP", REZP_VERSION_STR, "fl0wer");
+	register_plugin("[ReZP] Weapon: Ak-47", REZP_VERSION_STR, "fl0wer");
 
-	g_iWeapon_SniperAWP = rz_weapon_create("weapon_sniperawp", SNIPER_AWP_REFERENCE);
+	new item = rz_item_create("weapon_customak47");
+
+	rz_item_set(item, RZ_ITEM_NAME, "AK47");
+	rz_item_set(item, RZ_ITEM_COST, 0);
+
+	g_iWeapon_Ak47 = rz_weapon_create("weapon_customak47", AK47_REFERENCE);
 	
-	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_VIEW_MODEL, SNIPER_AWP_VIEW_MODEL);
-	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_PLAYER_MODEL, SNIPER_AWP_PLAYER_MODEL);
-	rz_weapon_set(g_iWeapon_SniperAWP, RZ_WEAPON_WORLD_MODEL, SNIPER_AWP_WORLD_MODEL);
+	rz_weapon_set(g_iWeapon_Ak47, RZ_WEAPON_VIEW_MODEL, AK47_VIEW_MODEL);
+	rz_weapon_set(g_iWeapon_Ak47, RZ_WEAPON_PLAYER_MODEL, AK47_PLAYER_MODEL);
+	rz_weapon_set(g_iWeapon_Ak47, RZ_WEAPON_WORLD_MODEL, AK47_WORLD_MODEL);
 }
 
 public plugin_init()
 {
-	RegisterHookChain(RG_CBasePlayer_Killed, "@CBasePlayer_Killed_Pre", false);
-	
-	RegisterHam(Ham_Spawn, SNIPER_AWP_REFERENCE, "@CSniperAWP_Spawn_Post", true);
+
 }
 
-@CBasePlayer_Killed_Pre(id, attacker, gib)
+public rz_items_select_post(id, item)
 {
-	if (!rg_is_player_can_takedamage(id, attacker))
-		return;
+	new name[RZ_MAX_LANGKEY_LENGTH];
+	rz_item_get(item, RZ_ITEM_HANDLE, name, charsmax(name));
+	new weapon = rz_weapons_find(name);
+	log_amx("SniperAwp Find %i", weapon);
+	new ref[RZ_MAX_REFERENCE_LENGTH];
+	rz_weapon_get(weapon, RZ_WEAPON_REFERENCE, ref, charsmax(ref));
+	item = rg_give_custom_item(id, ref, GT_APPEND, weapon);
+	if (!is_nullent(item)) {
+		new maxAmmo1 = rg_get_iteminfo(item, ItemInfo_iMaxAmmo1);
 
-	if (!ExecuteHam(Ham_IsPlayer, attacker))
-		return;
+		if (maxAmmo1 != -1)
+		{
+			new ammoType = get_member(item, m_Weapon_iPrimaryAmmoType);
 
-	new activeItem = get_member(attacker, m_pActiveItem);
+			if (ammoType != -1)
+				set_member(id, m_rgAmmo, maxAmmo1, ammoType);
+		}
 
-	if (is_nullent(activeItem))
-		return;
+		new maxAmmo2 = rg_get_iteminfo(item, ItemInfo_iMaxAmmo2);
 
-	if (get_entvar(activeItem, var_impulse) != g_iWeapon_SniperAWP)
-		return;
+		if (maxAmmo2 != -1)
+		{
+			new ammoType = get_member(item, m_Weapon_iSecondaryAmmoType);
 
-	new Float:vecOrigin[3];
-	get_entvar(id, var_origin, vecOrigin);
-
-	vecOrigin[2] -= 26.0;
-	
-	message_begin_f(MSG_PVS, SVC_TEMPENTITY, vecOrigin);
-	TE_LavaSplash(vecOrigin);
-
-	SetHookChainArg(3, ATYPE_INTEGER, GIB_ALWAYS);
-}
-
-@CSniperAWP_Spawn_Post(id)
-{
-	if (get_entvar(id, var_impulse) != g_iWeapon_SniperAWP)
-		return;
-
-	set_member(id, m_Weapon_flBaseDamage, SNIPER_AWP_BASE_DAMAGE);
+			if (ammoType != -1)
+				set_member(id, m_rgAmmo, maxAmmo2, ammoType);
+		}
+	}
 }
